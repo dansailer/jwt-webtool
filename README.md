@@ -83,18 +83,34 @@ PR's will be appreciated.
 
 ## Developing
 
-If you fork this repo to mess with the code, here's what I advise.
-
-Before you do anything you need to install the dependencies.
+This repo uses [mise](https://mise.jdx.dev) for Node.js, pnpm, and the other
+dev tools. Install mise, then from the repo root:
 
 ```
-pnpm install
+mise install
+mise run install
 ```
+
+`mise install` installs the pinned tools from `mise.lock`. `mise run install`
+installs the locked pnpm packages. Tasks:
+
+| Task | What it does |
+| --- | --- |
+| `lint` | ESLint |
+| `lint:actions` | jactionlint and shellcheck on `.github/workflows` |
+| `test` | unit tests |
+| `audit` | fail on high or critical dependency advisories |
+| `build` | production bundle |
+| `build:pages` | production bundle; set `BASE_URL` for a subpath |
+| `check:remote` | reject analytics, tag managers, and remote downloads |
+| `ci` | lint, lint:actions, audit, test, build, and check:remote |
+| `devbuild` | development bundle with source maps |
+| `watch` | rebuild when source files change |
 
 To build a "development" distribution:
 
 ```
-pnpm run devbuild
+mise run devbuild
 ```
 
 This build will allow you to run the page and debug with the browser dev tools,
@@ -107,7 +123,7 @@ During development, I prefer to use the webpack "watch" capability, which
 rebuilds as I modify the source code. To do that, execute this in a terminal:
 
 ```
-pnpm run watch
+mise run watch
 ```
 
 The above command will run "forever", and will rebundle when any source file
@@ -119,14 +135,14 @@ updates.
 To build a production distribution:
 
 ```
-pnpm run build
+mise run build
 ```
 
 By default, asset paths are rooted at `/`. To build for a subpath deployment
 such as GitHub Pages project sites, set `BASE_URL`:
 
 ```
-BASE_URL=/jwt-webtool/ pnpm run build:pages
+BASE_URL=/jwt-webtool/ mise run build:pages
 ```
 
 The CI workflow builds with `BASE_URL=/<repository-name>/` automatically when
@@ -137,7 +153,7 @@ deploying to GitHub Pages.
 Run the unit test suite with:
 
 ```
-pnpm test
+mise run test
 ```
 
 For watch mode during development:
@@ -148,9 +164,14 @@ pnpm run test:watch
 
 ## GitHub Pages
 
-The `.github/workflows/ci.yml` workflow runs tests, security audit, and build
-checks on every push and pull request. Pushes to `main` also deploy the built
-`dist/` directory to GitHub Pages.
+The `.github/workflows/ci.yml` workflow installs the tools in `mise.lock` and
+runs `mise run ci`: lint, jactionlint, tests, high and critical dependency
+advisories, the production build, and a check that rejects analytics, tag
+managers, and any asset downloaded from another site. It then builds the
+GitHub Pages bundle and runs that check again. Pushes to `main` also deploy
+the built `dist/` directory to GitHub Pages. Dependabot
+(`.github/dependabot.yml`) opens pull requests for the pnpm lockfile and
+for the GitHub Actions pins.
 
 After the first successful deploy, enable Pages in the repository settings with
 **Source: GitHub Actions**.

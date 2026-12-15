@@ -254,6 +254,25 @@ pre.CodeMirror-line > span {
   min-height: 120px;
 }
 
+.jwt-poster {
+  clear: both;
+  margin: 28px auto 0;
+  max-width: 920px;
+  text-align: center;
+
+  img {
+    width: 100%;
+    height: auto;
+    border: 1px dotted grey;
+    background-color: #fff;
+  }
+
+  figcaption {
+    margin-top: 8px;
+    font-size: 90%;
+  }
+}
+
 .banner > h2,
 .banner > div {
   margin: 0;

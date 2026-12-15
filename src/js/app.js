@@ -31,7 +31,6 @@ import {
   kwKeyEncryptionAlgs,
   hmacSigningAlgs,
   rsaSigningAlgs,
-  quantify,
   reformIndents,
   timeAgo,
   formatTimeString,
@@ -649,7 +648,7 @@ function verifyJwt(event) {
         let parsedPayload = null;
         try {
           parsedPayload = JSON.parse(stringPayload);
-        } catch (e) {
+        } catch (_e) {
           // not JSON. It's a JWE, not JWT. Which is ok.
         }
 
@@ -832,7 +831,7 @@ function maybeNewKey() {
 const getKeyUse = (alg) =>
   alg.startsWith("ECDH") ? ["deriveKey", "deriveBits"] : ["sign", "verify"];
 
-function newKey(event) {
+function newKey(_event) {
   const alg = $sel(".sel-alg").selectedOptions[0].text;
 
   if (
@@ -961,7 +960,7 @@ function showDecoded(skipEncryptedPayload) {
         if (flavor == "header" && obj.alg) {
           selectAlgorithm(obj.alg);
         }
-      } catch (e) {
+      } catch (_e) {
         // probably not json
         setAlert(`the ${flavor} may not be valid JSON`, "info");
         editors[elementId].setValue(json);
