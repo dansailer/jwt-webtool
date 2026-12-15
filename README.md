@@ -64,7 +64,7 @@ may not agree..
 ## Dependencies
 
 The web app depends on
-* [Bootstrap 5.0](https://getbootstrap.com/docs/5.0) - for UI and styling
+* stylesheets in this repo, plus [Bootstrap Icons](https://icons.getbootstrap.com/) bundled into the build
 * [node-jose](https://github.com/cisco/node-jose) - for JWT
 * [CodeMirror](https://codemirror.net/) - for the in-browser editors
 * [webcrypto](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API) - for generating RSA and ECDSA keys
@@ -72,7 +72,7 @@ The web app depends on
 
 ## Build Dependencies
 
-This tool uses [webpack v5](https://webpack.js.org/) for bundling the assets.
+[Vite](https://vite.dev/) bundles the page. The default asset base is relative (`./`), so the built files work from a subpath. Set `BASE_URL` when you want a fixed prefix.
 
 
 ## Please send pull requests
@@ -119,8 +119,8 @@ page via a file:/// url, and it will work just fine. For that, open a Chrome
 browser tab (or whatever browser you use) to
 file:///path/to/dist/index.html .
 
-During development, I prefer to use the webpack "watch" capability, which
-rebuilds as I modify the source code. To do that, execute this in a terminal:
+During development, Vite can watch the source and rebuild when it changes.
+To do that, execute this in a terminal:
 
 ```
 mise run watch
@@ -138,8 +138,8 @@ To build a production distribution:
 mise run build
 ```
 
-By default, asset paths are rooted at `/`. To build for a subpath deployment
-such as GitHub Pages project sites, set `BASE_URL`:
+The default base is relative, so the same bundle works from a project site.
+To pin a subpath such as a GitHub Pages project site, set `BASE_URL`:
 
 ```
 BASE_URL=/jwt-webtool/ mise run build:pages
@@ -178,16 +178,6 @@ After the first successful deploy, enable Pages in the repository settings with
 
 For a manual redeploy with a custom base path, use **Actions → CI and GitHub
 Pages → Run workflow** and set `base_url` (for example `/` or `/jwt-webtool/`).
-
-## Warnings
-
-When you run `pnpm run build` or `pnpm run watch` you may see warnings, especiall
-with regard to Bootstrap and its use of the deprecated `@import` rather than
-`@use`.  This is apparently benign. As of 2024 December 16, there is no
-workarund to avoid this. The scss compilation tool is suggesting to move away
-from `@import` but there is no version of bootstrap that has converted, yet.
-We'll resolve this warning in the future.
-
 
 ## Acknowledgments
 
