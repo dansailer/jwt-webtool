@@ -31,11 +31,12 @@ Before editing a behavior, check whether upstream already changed it. Bring that
 
 1. `git remote add upstream https://github.com/DinoChiesa/jwt-webtool.git` when the remote is missing.
 2. `git fetch upstream`.
-3. Merge `upstream/main`. Do not force-push `main`.
-4. Keep this fork's CI, tests, CSP, pnpm setup, self-hosted assets, and the vendored poster.
-5. Leave `dist/` gitignored. Ignore upstream commits that only refresh `dist/`.
-6. If the merge brings back analytics, a tag manager, a CDN, a hosted font, or any other runtime request, delete it in that same change.
-7. Run `mise run ci`. For Pages, `BASE_URL=/jwt-webtool/ mise run build:pages` and run `mise run check:remote` again.
+3. Merge `upstream/main` with a merge commit (`git merge --no-ff upstream/main`). Do not force-push `main`.
+4. Land that merge on `main` with GitHub's "Create a merge commit". A squash or a rebase drops upstream's commits from the history, and GitHub keeps reporting this fork as behind.
+5. Keep this fork's CI, tests, CSP, pnpm setup, self-hosted assets, and the vendored poster.
+6. Leave `dist/` gitignored. Ignore upstream commits that only refresh `dist/`.
+7. If the merge brings back analytics, a tag manager, a CDN, a hosted font, or any other runtime request, delete it in that same change.
+8. Run `mise run ci`. For Pages, `BASE_URL=/jwt-webtool/ mise run build:pages` and run `mise run check:remote` again.
 
 ## Security rules
 
