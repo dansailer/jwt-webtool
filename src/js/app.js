@@ -13,7 +13,6 @@
 // limitations under the License.
 //
 
-import { Popover } from "bootstrap";
 import CodeMirror from "codemirror/lib/codemirror.js";
 import "codemirror/mode/javascript/javascript";
 import "codemirror/addon/mode/simple";
@@ -286,6 +285,7 @@ async function copyToClipboard(event) {
     editors[sourceElement].save();
   }
 
+
   const sourceType = $source.tagName;
   const textToCopy =
     sourceType == "TEXTAREA" || sourceType == "INPUT"
@@ -415,6 +415,7 @@ function encodeJwt(_event) {
       }
     }
   });
+
   if (parseError) {
     setAlert("cannot parse JSON (" + parseError + ")", "warning");
     return;
@@ -560,6 +561,7 @@ function verifyJwt(event) {
       header = JSON.parse(json);
     let p = null;
 
+
     if (isSymmetric(header.alg)) {
       p = getBufferForSymmetricKey("symmetrickey", header.alg)
         .then((keyBuffer) => checkKeyLength(header.alg, false, keyBuffer))
@@ -630,6 +632,7 @@ function verifyJwt(event) {
   if (matches && matches.length == 6) {
     const json = Buffer.from(matches[1], "base64").toString("utf8");
     const header = JSON.parse(json);
+
     return retrieveCryptoKey(header, { direction: "decrypt" })
       .then(async (decryptionKey) => {
         const decrypter = await jose.JWE.createDecrypt(
@@ -727,12 +730,8 @@ function setAlert(message, alertClass) {
   wrapper.appendChild(msg);
   wrapper.appendChild(dismissBtn);
   $mainalert.appendChild(wrapper);
-  if (alertClass) {
-    $mainalert.classList.remove("alert-warning"); // this is the default
-    $mainalert.classList.add("alert-" + alertClass); // success, primary, warning, etc
-  } else {
-    $mainalert.classList.add("alert-warning");
-  }
+  $mainalert.classList.remove("alert-warning", "alert-success", "alert-info");
+  $mainalert.classList.add("alert-" + (alertClass || "warning"));
 
   const dismiss = () => {
     $mainalert.classList.add("fade");
@@ -753,14 +752,6 @@ function setAlert(message, alertClass) {
     dismiss();
     clearTimeout(tid);
   });
-}
-
-function closeAlert(_event) {
-  const $mainalert = $sel("#mainalert");
-  $mainalert.classList.add("fade");
-  $mainalert.classList.remove("show");
-  setTimeout(() => $mainalert.setAttribute("style", "z-index: -1"), 800);
-  return false; // Keep close.bs.alert event from removing from DOM
 }
 
 function updateAsymmetricKeyValue(flavor /* public || private */, keyvalue) {
@@ -796,6 +787,24 @@ function getGenKeyParams(alg) {
   throw new Error("invalid key flavor");
 }
 
+// Asymmetric key generation is async. During startup, maybeNewKey can be
+// called again before the first generation finishes; sharing the in-flight
+// promise avoids generating (and signing with) two different keypairs.
+let keyGenerationInFlight = null; // { alg, promise }
+
+function generateAsymmetricKeyOnce(alg) {
+  if (keyGenerationInFlight && keyGenerationInFlight.alg === alg) {
+    return keyGenerationInFlight.promise;
+  }
+  const promise = newKey(null).finally(() => {
+    if (keyGenerationInFlight && keyGenerationInFlight.promise === promise) {
+      keyGenerationInFlight = null;
+    }
+  });
+  keyGenerationInFlight = { alg, promise };
+  return promise;
+}
+
 function maybeNewKey() {
   const sel = $sel(".sel-alg"),
     options = sel.selectedOptions,
@@ -821,7 +830,7 @@ function maybeNewKey() {
       const privatekey = $sel("#ta_privatekey").value.trim(),
         publickey = $sel("#ta_publickey").value.trim();
       if (!privatekey || !publickey) {
-        return newKey(null);
+        return generateAsymmetricKeyOnce(alg);
       }
     }
   }
@@ -833,6 +842,7 @@ const getKeyUse = (alg) =>
 
 function newKey(_event) {
   const alg = $sel(".sel-alg").selectedOptions[0].text;
+
 
   if (
     alg.startsWith("HS") ||
@@ -930,6 +940,7 @@ function showDecoded(skipEncryptedPayload) {
 
   const tokenString = editors.encodedjwt.getValue();
   let matches = re.signed.jwt.exec(tokenString);
+
 
   saveSetting("encodedjwt", tokenString); // for reload
   $sel("#panel_encoded > p > span.length").textContent =
@@ -1198,10 +1209,17 @@ function getHeaderFromForm() {
 async function onKeyTextChange(_event) {
   const target = _event.target,
     id = target.id,
-    alg = $sel(".sel-alg").selectedOptions[0].text,
-    variant = $sel(".sel-variant").selectedOptions[0].text.toLowerCase();
+    selectedAlg = $sel(".sel-alg").selectedOptions[0];
 
   saveSetting(id, target.value);
+
+  // On a first visit this runs during startup, before the alg options exist.
+  // It runs again once they are populated (see onChangeAlg).
+  if (!selectedAlg) {
+    return;
+  }
+  const alg = selectedAlg.text,
+    variant = $sel(".sel-variant").selectedOptions[0].text.toLowerCase();
 
   // If the key will be used in a symmetric alg (signing or encrypting), show
   // some helpful text on the actual size of the key, and the required size of
@@ -1274,6 +1292,7 @@ function onChangeAlg(event) {
   if (!initialized()) {
     return;
   }
+
   editors["token-decoded-header"].save();
   headerObj = getHeaderFromForm();
 
@@ -1438,68 +1457,83 @@ function decoratePayload(_instance) {
       const valueSpan = element.nextElementSibling;
       if (valueSpan && valueSpan.tagName == "SPAN") {
         const value = valueSpan.textContent.replace(lastComma, ""); // just in case
-        // Set attributes for use with bootstrap popover.
-        // Cannot use .data() here; it does not update the DOM.
-        valueSpan.setAttribute("data-toggle", "popover");
+        // The time tooltip (see setupTimeTooltip) keys off this attribute.
         valueSpan.setAttribute("data-time", value);
       }
     }
   });
+}
 
-  /*
-   * For each time value, on hover, show a tooltip with dynamic content,
-   * displaying an ISO8601 time string, and a relative time. "5 minutes ago",
-   * etc.  The popover element is styled with .bs-popover-right, and it is
-   * appended near the end of the DOM. It shows and hides automatically on
-   * hover. This is basically a better, more nicely styled title attribute.
-   **/
+function describeTimeValue(value) {
+  try {
+    const time = new Date(Number(value) * 1000);
+    return formatTimeString(time) + " - " + timeAgo(time);
+  } catch (_e) {
+    // possibly an invalid time
+    console.log(`found invalid time value while decoding ${value}`);
+    return "looks like an invalid time value";
+  }
+}
 
-  $all('#payload span[data-toggle="popover"]').forEach((span) => {
-    const pop = new Popover(span, {
-      placement: "right",
-      trigger: "manual", // could not get 'hover' to work properly
-      html: false,
-      content: function () {
-        const value = Number(span.getAttribute("data-time"));
-        try {
-          const time = new Date(Number(value) * 1000);
-          return formatTimeString(time) + " - " + timeAgo(time);
-        } catch (_e) {
-          // possibly an invalid time
-          console.log(`found invalid time value while decoding ${value}`);
-          return "looks like an invalid time value";
-        }
-      },
-    });
+/*
+ * On hover over a time value in the decoded payload, show a tooltip with an
+ * ISO8601 time string and a relative time ("5 minutes ago"). This is
+ * basically a better, more nicely styled title attribute. Uses one delegated
+ * listener, because CodeMirror re-renders the spans on every update.
+ **/
+function setupTimeTooltip() {
+  const $tooltip = document.createElement("div");
+  $tooltip.className = "time-tooltip hidden";
+  $tooltip.setAttribute("role", "tooltip");
+  document.body.appendChild($tooltip);
 
-    const maybeDismiss = () =>
-      setTimeout(() => {
-        const hoveringOnSpanOrPopover =
-          $sel(".popover:hover") || span.querySelector(":hover");
-        if (!hoveringOnSpanOrPopover) {
-          pop.hide();
-        } else {
-          maybeDismiss();
-        }
-      }, 450);
+  let hideTimer;
+  const cancelHide = () => clearTimeout(hideTimer);
+  const scheduleHide = () => {
+    cancelHide();
+    hideTimer = setTimeout(() => hide($tooltip), 450);
+  };
 
-    span.addEventListener("mouseenter", () => {
-      pop.show();
-      $sel(".popover").addEventListener("mouseleave", maybeDismiss);
-    });
+  const placeNextTo = (span) => {
+    const r = span.getBoundingClientRect(),
+      gap = 10,
+      fitsOnRight =
+        r.right + gap + $tooltip.offsetWidth < window.innerWidth - gap;
+    if (fitsOnRight) {
+      $tooltip.style.left = `${r.right + gap}px`;
+      $tooltip.style.top = `${r.top + r.height / 2 - $tooltip.offsetHeight / 2}px`;
+    } else {
+      $tooltip.style.left = `${Math.max(gap, window.innerWidth - $tooltip.offsetWidth - gap)}px`;
+      $tooltip.style.top = `${r.bottom + gap / 2}px`;
+    }
+  };
 
-    span.addEventListener("mouseleave", maybeDismiss);
+  const $payload = $sel("#payload");
+  $payload.addEventListener("mouseover", (event) => {
+    const span = event.target.closest("span[data-time]");
+    if (span) {
+      cancelHide();
+      $tooltip.textContent = describeTimeValue(span.getAttribute("data-time"));
+      show($tooltip);
+      placeNextTo(span);
+    }
   });
+  $payload.addEventListener("mouseout", (event) => {
+    if (event.target.closest("span[data-time]")) {
+      scheduleHide();
+    }
+  });
+  $tooltip.addEventListener("mouseenter", cancelHide);
+  $tooltip.addEventListener("mouseleave", scheduleHide);
 }
 
 function retrieveLocalState() {
   Object.keys(datamodel).forEach((key) => {
     const value = storage.get(key);
-    if (key.startsWith("chk-")) {
-      datamodel[key] = String(value) == "true";
-    } else {
-      datamodel[key] = value;
+    if (value === null) {
+      return; // nothing stored yet; keep the default
     }
+    datamodel[key] = key.startsWith("chk-") ? value == "true" : value;
   });
 }
 
@@ -1638,7 +1672,7 @@ document.addEventListener("DOMContentLoaded", function () {
     sel.addEventListener("change", changeKeyCoding),
   );
   $sel("#mainalert").classList.add("fade");
-  $sel("#mainalert").addEventListener("close.bs.alert", closeAlert);
+  setupTimeTooltip();
 
   // editor for the encoded JWT (left hand column)
   editors.encodedjwt = CodeMirror.fromTextArea(
@@ -1659,6 +1693,7 @@ document.addEventListener("DOMContentLoaded", function () {
        text: array of pasted strings
        } */
     if (event.origin == "paste") {
+
       setTimeout(() => {
         removeNewlines(editors.encodedjwt);
         showDecoded();

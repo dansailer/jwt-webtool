@@ -40,22 +40,22 @@ export default [
     },
   },
   {
+    files: ["vite.config.js"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  {
     files: ["tests/**/*.js", "scripts/**/*.mjs", "vitest.config.js"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",
       globals: {
         ...globals.browser,
-        ...globals.node,
-      },
-    },
-  },
-  {
-    files: ["webpack.config.js"],
-    languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: "commonjs",
-      globals: {
         ...globals.node,
       },
     },

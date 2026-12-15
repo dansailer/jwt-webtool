@@ -23,17 +23,7 @@ Pull requests [#1](https://github.com/dansailer/jwt-webtool/pull/1) and [#2](htt
 
 - Upstream: `https://github.com/DinoChiesa/jwt-webtool`, branch `main`.
 - This fork: `https://github.com/dansailer/jwt-webtool`, branch `main`.
-- Last common commit on 2026-12-15: `cc31975` (`fix: upgrade lodash to 4.17.23`).
-
-Upstream commits after that point are not in this fork yet:
-
-- `c12ef2c` migrates the build from webpack to Vite.
-- `321e33d` restyles the page and drops Bootstrap.
-- `18a7bc6`, `0388077`, `2f97768` fix first-visit key generation.
-- `be73dad` changes the favicon.
-- `0ff19b1` removes the dead Universal Analytics tag.
-- `ee9dfaa` puts the how-to notes in a `<details>` element.
-- Later commits rebuild `dist/`. Do not commit those. This fork builds `dist/` in CI.
+- Last common commit on 2026-12-16: `304006e` (`chore: rebuild dist (v1.1.6.120)`). That history includes the Vite migration, the restyle that drops Bootstrap, the first-visit key fixes, the favicon change, removal of the dead Universal Analytics tag, and the how-to notes in a `<details>` element. Upstream still commits rebuilt `dist/` files. This fork does not. CI builds `dist/`.
 
 Before editing a behavior, check whether upstream already changed it. Bring that behavior over, then put it through the rules below.
 
@@ -63,14 +53,14 @@ Links the user clicks (RFCs, GitHub, the poster credit) are fine. Those are navi
 
 ## Vendored poster
 
-`src/assets/json-web-tokens.webp` is the JSON Web Token poster from <https://securityzines.com/posters/json-web-tokens>.
+`src/public/assets/json-web-tokens.webp` is the JSON Web Token poster from <https://securityzines.com/posters/json-web-tokens>.
 Rohit Sehgal and Anshu (Security Zines) drew it, in collaboration with ByteByteGo.
 It is not under the Apache-2.0 license of this repo. Keep the caption on the page and the note in `NOTICE`.
-The webpack copy step publishes it as `dist/assets/json-web-tokens.webp`. Do not point the `<img>` at a remote URL.
+Vite copies files in `src/public/` into `dist/`, so the built page serves it as `assets/json-web-tokens.webp`. Do not point the `<img>` at a remote URL.
 
 ## Build
 
-Node `22.24.0` and pnpm `10.33.0`, both pinned in `mise.toml`. `package.json` `engines` is the compatibility floor.
+Vite builds the page. Node `22.24.0` and pnpm `10.33.0` are pinned in `mise.toml`. `package.json` `engines` is the compatibility floor. The default Vite `base` is relative (`./`). `BASE_URL` pins a subpath.
 
 ```
 mise install
