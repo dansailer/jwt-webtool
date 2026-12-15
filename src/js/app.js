@@ -737,7 +737,6 @@ function setAlert(message, alertClass) {
     $mainalert.classList.add("fade");
     $mainalert.classList.remove("show");
     setTimeout(() => {
-      $mainalert.setAttribute("style", `z-index: -1`);
       $mainalert.removeAttribute("data-tid");
     }, 800);
   };
@@ -745,7 +744,6 @@ function setAlert(message, alertClass) {
   // show()
   $mainalert.classList.remove("fade");
   $mainalert.classList.add("show");
-  $mainalert.setAttribute("style", `z-index: 99`);
   tid = setTimeout(dismiss, 5650);
   $mainalert.setAttribute("data-tid", `${tid}`);
   $sel("button.dismiss").addEventListener("click", () => {
