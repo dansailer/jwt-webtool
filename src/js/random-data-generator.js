@@ -13,9 +13,6 @@
 // limitations under the License.
 //
 
-/* jshint esversion:9, node:true, strict:implied */
-/* global process, console, Buffer */
-
 const pwStrings = [
   [
     "Vaguely",

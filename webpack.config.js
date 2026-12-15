@@ -1,5 +1,3 @@
-/* global process */
-
 const path = require("path");
 const webpack = require("webpack");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
@@ -87,6 +85,10 @@ function makeConfig(mode) {
           {
             from: "src/assets/forkme_right_gray.png",
             to: "assets/forkme_right_gray.png",
+          },
+          {
+            from: "src/assets/json-web-tokens.webp",
+            to: "assets/json-web-tokens.webp",
           },
         ],
       }),

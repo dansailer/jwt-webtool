@@ -1,0 +1,69 @@
+# Node, pnpm, and the other dev tools. pnpm stays at the version in package.json
+# "packageManager". Change both together.
+
+[tools]
+node = "22.24.0"
+pnpm = "10.33.0"
+jactionlint = "2.7.2"
+shellcheck = "0.12.0"
+
+[tasks.install]
+description = "Install the locked pnpm dependency tree"
+run = "pnpm install --frozen-lockfile"
+sources = ["package.json", "pnpm-lock.yaml", "mise.toml"]
+outputs = ["node_modules/.modules.yaml"]
+
+[tasks.lint]
+description = "Lint JavaScript"
+depends = ["install"]
+run = "pnpm run lint"
+
+[tasks."lint:actions"]
+description = "Lint GitHub Actions workflows with jactionlint and shellcheck"
+run = "jactionlint"
+
+[tasks.audit]
+description = "Fail on high or critical dependency advisories"
+depends = ["install"]
+run = "pnpm audit --audit-level high"
+
+[tasks.test]
+description = "Run unit tests"
+depends = ["install"]
+run = "pnpm test"
+
+[tasks.build]
+description = "Production build"
+depends = ["install"]
+run = "pnpm run build"
+
+[tasks."build:pages"]
+description = "Production build. Set BASE_URL for a subpath such as /jwt-webtool/"
+depends = ["install"]
+run = "pnpm run build:pages"
+
+[tasks."check:remote"]
+description = "Reject analytics, tag managers, and remote downloads in src and dist"
+depends = ["install"]
+run = "pnpm run check:remote"
+
+[tasks.devbuild]
+description = "Development build with source maps"
+depends = ["install"]
+run = "pnpm run devbuild"
+
+[tasks.watch]
+description = "Rebuild when source files change"
+depends = ["install"]
+run = "pnpm run watch"
+
+[tasks.ci]
+description = "Lint, audit, test, build, and reject remote downloads"
+run = [
+  { task = "lint" },
+  { task = "lint:actions" },
+  { task = "audit" },
+  { task = "test" },
+  { task = "build" },
+  { task = "check:remote" },
+]

@@ -1,0 +1,38 @@
+# pnpm is Dependabot's "npm" ecosystem. It reads package.json, the
+# packageManager field (pnpm@10.33.0), and pnpm-lock.yaml.
+# mise.toml is not a Dependabot ecosystem. When packageManager changes,
+# change the pnpm pin in mise.toml and run mise lock.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      pnpm-production:
+        dependency-type: production
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      pnpm-development:
+        dependency-type: development
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
