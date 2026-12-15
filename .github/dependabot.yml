@@ -2,12 +2,15 @@
 # packageManager field (pnpm@10.33.0), and pnpm-lock.yaml.
 # mise.toml is not a Dependabot ecosystem. When packageManager changes,
 # change the pnpm pin in mise.toml and run mise lock.
+# Version updates wait 7 days after a release. Security updates are not delayed.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       pnpm-production:
@@ -29,6 +32,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns:
