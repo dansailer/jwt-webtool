@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
   <title>JWT</title>
-  <rect width="32" height="32" rx="8" fill="#0f172a"/>
-  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#c59d5f" stroke-width="1.5"/>
-  <!-- header.payload.signature, in the same colors as the encoded token -->
-  <rect x="4" y="11" width="5" height="10" rx="2.5" fill="#d1103f"/>
-  <rect x="11" y="11" width="10" height="10" rx="2.5" fill="#9a00db"/>
-  <rect x="23" y="11" width="5" height="10" rx="2.5" fill="#1f6fe0"/>
+  <rect width="32" height="32" rx="7" fill="#0f172a"/>
+  <circle cx="11" cy="16" r="8" fill="#f6d48a"/>
+  <circle cx="11" cy="16" r="3.4" fill="#0f172a"/>
+  <rect x="16" y="13" width="13" height="6" fill="#f6d48a"/>
+  <rect x="22" y="19" width="4" height="7" fill="#f6d48a"/>
+  <rect x="27" y="19" width="3" height="5" fill="#f6d48a"/>
 </svg>
